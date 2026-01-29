@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio de Inyección de Dependencias</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600;800&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; }
+        pre, code { font-family: 'Fira Code', monospace; }
+        
+        .code-highlight {
+            background-color: #e0f2fe; /* blue-100 */
+            border-left: 4px solid #0ea5e9; /* sky-500 */
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { background-color: #e0f2fe; }
+            50% { background-color: #bae6fd; }
+            100% { background-color: #e0f2fe; }
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #4f46e5;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        
+        .tab-inactive {
+            color: #6b7280;
+            border-bottom: 3px solid transparent;
+        }
+        .tab-inactive:hover {
+            color: #374151;
+            border-bottom: 3px solid #d1d5db;
+        }
+
+        .cartridge {
+            transition: all 0.3s ease;
+            cursor: grab;
+        }
+        .cartridge:active {
+            cursor: grabbing;
+        }
+        .slot-active {
+            box-shadow: 0 0 15px #4f46e5;
+            border-color: #4f46e5;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Navbar -->
+    <nav class="bg-indigo-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-syringe text-2xl mr-3"></i>
+                    <span class="font-bold text-xl tracking-tight">DI Lab: Java Edition</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <button onclick="switchTab('concept')" id="btn-concept" class="tab-active px-3 py-2 text-sm transition-colors duration-200 bg-white text-indigo-700 rounded-md shadow-sm">Concepto</button>
+                        <button onclick="switchTab('code')" id="btn-code" class="px-3 py-2 text-sm text-indigo-100 hover:bg-indigo-500 rounded-md transition-colors duration-200">El Código</button>
+                        <button onclick="switchTab('sim')" id="btn-sim" class="px-3 py-2 text-sm text-indigo-100 hover:bg-indigo-500 rounded-md transition-colors duration-200">Simulador</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- SECTION 1: CONCEPT (ANALOGY) -->
+        <div id="tab-concept" class="space-y-8 animate-fade-in">
+            <div class="text-center mb-10">
+                <h1 class="text-4xl font-extrabold text-slate-900 mb-4">Entendiendo la Inyección</h1>
+                <p class="text-lg text-slate-600 max-w-2xl mx-auto">La Inyección de Dependencias es como una consola de videojuegos. La consola no tiene los juegos soldados dentro; tiene una "interfaz" (ranura) donde tú "inyectas" el juego que quieres.</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-8 justify-center items-start">
+                <!-- Los Juegos (Dependencias) -->
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full md:w-1/3">
+                    <h3 class="font-bold text-slate-500 uppercase tracking-wide text-sm mb-4">Dependencias Disponibles</h3>
+                    <div class="space-y-4">
+                        <div onclick="insertCartridge('inventory')" class="cartridge bg-blue-100 hover:bg-blue-200 border-2 border-blue-300 p-4 rounded-lg flex items-center cursor-pointer select-none">
+                            <div class="bg-blue-500 text-white w-10 h-10 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-blue-900">InventoryService</div>
+                                <div class="text-xs text-blue-700">Implementación: Database</div>
+                            </div>
+                        </div>
+
+                        <div onclick="insertCartridge('notification')" class="cartridge bg-green-100 hover:bg-green-200 border-2 border-green-300 p-4 rounded-lg flex items-center cursor-pointer select-none">
+                            <div class="bg-green-500 text-white w-10 h-10 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-green-900">NotificationService</div>
+                                <div class="text-xs text-green-700">Implementación: Email</div>
+                            </div>
+                        </div>
+
+                        <div onclick="insertCartridge('mock')" class="cartridge bg-purple-100 hover:bg-purple-200 border-2 border-purple-300 p-4 rounded-lg flex items-center cursor-pointer select-none">
+                            <div class="bg-purple-500 text-white w-10 h-10 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-purple-900">MockService (Test)</div>
+                                <div class="text-xs text-purple-700">Implementación: Fake</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-4 text-center"><i class="fas fa-hand-pointer"></i> Haz clic para inyectar</p>
+                </div>
+
+                <!-- La Consola (Clase Consumidora) -->
+                <div class="bg-slate-800 p-8 rounded-xl shadow-2xl w-full md:w-1/2 text-white relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10">
+                        <i class="fas fa-microchip text-9xl"></i>
+                    </div>
+                    
+                    <h2 class="text-2xl font-bold mb-2">OrderProcessor</h2>
+                    <p class="text-slate-400 text-sm mb-6">Clase que procesa los pedidos.</p>
+
+                    <div class="bg-slate-900 rounded-lg p-6 border-2 border-dashed border-slate-600 transition-all duration-300" id="console-slot">
+                        <div id="slot-empty-msg" class="text-center text-slate-500 py-8">
+                            <i class="fas fa-arrow-left text-2xl mb-2 block md:hidden"></i>
+                            <i class="fas fa-arrow-left text-2xl mb-2 hidden md:inline-block"></i>
+                            <p>Esperando Inyección...</p>
+                        </div>
+                        <div id="slot-content" class="hidden">
+                            <!-- Injected content goes here -->
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <div class="flex justify-between items-center text-xs text-slate-500 font-mono mb-1">
+                            <span>STATUS</span>
+                            <span id="system-status" class="text-red-400">WAITING FOR DEPENDENCIES</span>
+                        </div>
+                        <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
+                            <div id="progress-bar" class="h-full bg-indigo-500 w-0 transition-all duration-500"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-8">
+                 <button onclick="switchTab('code')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:-translate-y-1">
+                    Ver el Código Java <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SECTION 2: CODE COMPARISON -->
+        <div id="tab-code" class="hidden space-y-8">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-slate-900">El Código: El Bueno vs El Malo</h2>
+                <p class="text-slate-600">Compara cómo se ve la estructura interna de la clase.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Bad Code -->
+                <div class="bg-white rounded-lg shadow-lg border border-red-200 overflow-hidden">
+                    <div class="bg-red-50 px-4 py-3 border-b border-red-100 flex justify-between items-center">
+                        <span class="font-bold text-red-700"><i class="fas fa-times-circle mr-2"></i>Sin Inyección (Acoplado)</span>
+                    </div>
+                    <div class="p-4 bg-slate-50 overflow-x-auto">
+<pre class="text-xs md:text-sm text-slate-700"><code>public class OrderProcessor {
+    
+    <span class="text-red-600 font-bold">// ❌ ERROR: Creando dependencias
+    // dentro de la clase con 'new'</span>
+    private DatabaseInventory inv = 
+        <span class="bg-red-100 text-red-800 font-bold px-1">new DatabaseInventory();</span>
+        
+    private EmailService email = 
+        <span class="bg-red-100 text-red-800 font-bold px-1">new EmailService();</span>
+
+    public void process() {
+        // Estamos atados a Database y Email
+        inv.check();
+        email.send();
+    }
+}</code></pre>
+                    </div>
+                    <div class="p-4 bg-white text-sm text-slate-600 border-t border-slate-100">
+                        <p><strong>Problema:</strong> Si quieres usar un SMS o testear sin base de datos, tienes que borrar y reescribir esta clase.</p>
+                    </div>
+                </div>
+
+                <!-- Good Code -->
+                <div class="bg-white rounded-lg shadow-lg border border-green-200 overflow-hidden">
+                    <div class="bg-green-50 px-4 py-3 border-b border-green-100 flex justify-between items-center">
+                        <span class="font-bold text-green-700"><i class="fas fa-check-circle mr-2"></i>Con Inyección (Desacoplado)</span>
+                    </div>
+                    <div class="p-4 bg-slate-50 overflow-x-auto">
+<pre class="text-xs md:text-sm text-slate-700"><code>public class OrderProcessor {
+
+    <span class="text-green-600 font-bold">// ✅ Interfaces (Contratos)</span>
+    private final InventoryService inv;
+    private final NotificationService notif;
+
+    <span class="text-green-600 font-bold">// ✅ Inyección por Constructor</span>
+    public OrderProcessor(
+        <span class="bg-green-100 text-green-800 font-bold px-1">InventoryService inv,</span>
+        <span class="bg-green-100 text-green-800 font-bold px-1">NotificationService notif</span>
+    ) {
+        this.inv = inv;
+        this.notif = notif;
+    }
+}</code></pre>
+                    </div>
+                    <div class="p-4 bg-white text-sm text-slate-600 border-t border-slate-100">
+                        <p><strong>Ventaja:</strong> Alguien más le da las herramientas. La clase funciona con CUALQUIER inventario o notificación.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-8">
+                 <button onclick="switchTab('sim')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:-translate-y-1">
+                    Ir al Simulador <i class="fas fa-flask ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SECTION 3: SIMULATOR -->
+        <div id="tab-sim" class="hidden space-y-6">
+             <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-slate-900">Laboratorio de Ensamblaje</h2>
+                <p class="text-slate-600">Tú eres el "Main". Elige las piezas y mira cómo funciona el código sin tocar la clase OrderProcessor.</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Configuration Panel -->
+                <div class="lg:w-1/3 space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                        <h3 class="font-bold text-lg mb-4 text-indigo-700">1. Configurar Dependencias</h3>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Inventory Service</label>
+                            <select id="sim-inventory" class="w-full border-slate-300 rounded-md shadow-sm p-2 border focus:ring-indigo-500 focus:border-indigo-500" onchange="updateSimCode()">
+                                <option value="db">DatabaseInventoryService (Producción)</option>
+                                <option value="file">FileInventoryService (Local)</option>
+                                <option value="mock">MockInventoryService (Test)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Notification Service</label>
+                            <select id="sim-notification" class="w-full border-slate-300 rounded-md shadow-sm p-2 border focus:ring-indigo-500 focus:border-indigo-500" onchange="updateSimCode()">
+                                <option value="email">EmailNotificationService (Producción)</option>
+                                <option value="sms">SMSNotificationService (Móvil)</option>
+                                <option value="console">ConsoleNotificationService (Debug)</option>
+                                <option value="mock">MockNotificationService (Test)</option>
+                            </select>
+                        </div>
+
+                        <button onclick="runSimulation()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg shadow transition-colors flex justify-center items-center">
+                            <i class="fas fa-play mr-2"></i> Compilar y Ejecutar
+                        </button>
+                    </div>
+
+                     <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100">
+                        <h4 class="font-bold text-indigo-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>¿Qué está pasando?</h4>
+                        <p class="text-sm text-indigo-700">Observa que no has editado la clase <code>OrderProcessor</code>. Solo estás cambiando los objetos que le pasas al constructor. ¡Eso es Inyección de Dependencias!</p>
+                    </div>
+                </div>
+
+                <!-- Code & Output Panel -->
+                <div class="lg:w-2/3 flex flex-col gap-6">
+                    
+                    <!-- Dynamic Code View -->
+                    <div class="bg-slate-800 rounded-xl shadow-lg overflow-hidden">
+                        <div class="bg-slate-900 px-4 py-2 border-b border-slate-700 flex justify-between items-center">
+                            <span class="text-slate-300 font-mono text-sm">MainApp.java</span>
+                            <span class="text-xs bg-slate-700 text-slate-300 px-2 py-1 rounded">Read Only</span>
+                        </div>
+                        <div class="p-6 overflow-x-auto">
+<pre class="text-sm font-mono text-slate-300"><code><span class="text-purple-400">public static void</span> main(String[] args) {
+
+    <span class="text-slate-500">// 1. Preparamos las dependencias</span>
+    InventoryService inv = <span id="code-inv" class="text-yellow-400 font-bold transition-all duration-300">new DatabaseInventoryService();</span>
+    NotificationService notif = <span id="code-notif" class="text-yellow-400 font-bold transition-all duration-300">new EmailNotificationService();</span>
+
+    <span class="text-slate-500">// 2. Inyectamos las dependencias (Constructor Injection)</span>
+    OrderProcessor processor = <span class="text-blue-400 font-bold">new OrderProcessor(inv, notif);</span>
+
+    <span class="text-slate-500">// 3. Usamos la aplicación</span>
+    processor.processOrder(<span class="text-green-400">"LAPTOP-01"</span>);
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Console Output -->
+                    <div class="bg-black rounded-xl shadow-lg flex-grow flex flex-col min-h-[200px]">
+                        <div class="bg-gray-800 px-4 py-2 border-b border-gray-700 flex items-center">
+                            <i class="fas fa-terminal text-green-500 mr-2 text-xs"></i>
+                            <span class="text-gray-300 font-mono text-sm">Terminal Output</span>
+                        </div>
+                        <div id="sim-console" class="p-4 font-mono text-sm text-green-400 h-full overflow-y-auto space-y-1">
+                            <span class="text-gray-500">System ready. Waiting for execution...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-slate-500 text-sm">
+            <p>Creado para uso educativo sobre Inyección de Dependencias en Java.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Navigation Logic ---
+        function switchTab(tabId) {
+            // Hide all contents
+            ['concept', 'code', 'sim'].forEach(id => {
+                document.getElementById('tab-' + id).classList.add('hidden');
+                
+                // Update buttons styles
+                const btn = document.getElementById('btn-' + id);
+                if (id === tabId) {
+                    // Mobile nav simulation (simplified) - assuming using top nav mainly
+                }
+            });
+
+            // Show selected content
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            
+            // Reset animations if needed
+            if (tabId === 'concept') {
+                resetConsole();
+            }
+        }
+
+        // --- Concept/Analogy Logic ---
+        function insertCartridge(type) {
+            const slot = document.getElementById('console-slot');
+            const slotContent = document.getElementById('slot-content');
+            const emptyMsg = document.getElementById('slot-empty-msg');
+            const status = document.getElementById('system-status');
+            const progress = document.getElementById('progress-bar');
+
+            // Reset UI
+            slot.classList.remove('slot-active', 'border-red-500', 'border-green-500', 'border-blue-500');
+            progress.style.width = '0%';
+            
+            // Visual logic based on type
+            let colorClass = '';
+            let icon = '';
+            let text = '';
+            let statusText = '';
+            let statusColor = '';
+
+            if (type === 'inventory') {
+                colorClass = 'bg-blue-100 text-blue-900 border-blue-300';
+                icon = 'fa-box';
+                text = 'Inventory Service (DB)';
+                statusText = 'DATABASE CONNECTED';
+                statusColor = 'text-blue-400';
+                slot.classList.add('border-blue-500');
+            } else if (type === 'notification') {
+                colorClass = 'bg-green-100 text-green-900 border-green-300';
+                icon = 'fa-envelope';
+                text = 'Notification Service (Email)';
+                statusText = 'EMAIL SYSTEM ONLINE';
+                statusColor = 'text-green-400';
+                slot.classList.add('border-green-500');
+            } else if (type === 'mock') {
+                colorClass = 'bg-purple-100 text-purple-900 border-purple-300';
+                icon = 'fa-robot';
+                text = 'Mock Service (Test)';
+                statusText = 'TEST MODE ACTIVE';
+                statusColor = 'text-purple-400';
+                slot.classList.add('border-purple-500');
+            }
+
+            // Animate Insertion
+            emptyMsg.classList.add('hidden');
+            slotContent.classList.remove('hidden');
+            
+            slotContent.innerHTML = `
+                <div class="flex items-center justify-center p-2 rounded animate-bounce">
+                    <div class="${colorClass} px-4 py-2 rounded-lg font-bold shadow-sm flex items-center">
+                        <i class="fas ${icon} mr-2"></i> ${text} Injected
+                    </div>
+                </div>
+            `;
+
+            slot.classList.add('slot-active');
+            
+            // Update Status
+            setTimeout(() => {
+                status.textContent = "INITIALIZING DEPENDENCY...";
+                status.className = "text-yellow-400";
+                progress.style.width = '50%';
+            }, 100);
+
+            setTimeout(() => {
+                status.textContent = statusText;
+                status.className = statusColor;
+                progress.style.width = '100%';
+            }, 800);
+        }
+
+        function resetConsole() {
+            document.getElementById('slot-empty-msg').classList.remove('hidden');
+            document.getElementById('slot-content').classList.add('hidden');
+            document.getElementById('slot-content').innerHTML = '';
+            document.getElementById('console-slot').classList.remove('slot-active');
+            document.getElementById('system-status').textContent = 'WAITING FOR DEPENDENCIES';
+            document.getElementById('system-status').className = 'text-red-400';
+            document.getElementById('progress-bar').style.width = '0';
+        }
+
+        // --- Simulator Logic ---
+        const config = {
+            inv: {
+                db: { code: 'new DatabaseInventoryService();', msg: '[DB] Conectando a PostgreSQL... Stock OK.' },
+                file: { code: 'new FileInventoryService();', msg: '[FILE] Leyendo inventory.csv... Stock OK.' },
+                mock: { code: 'Mockito.mock(InventoryService.class);', msg: '[TEST] Mock Inventory retorna TRUE (sin lógica real).' }
+            },
+            notif: {
+                email: { code: 'new EmailNotificationService();', msg: '[EMAIL] Conectando a SMTP Server... Enviado a cliente.' },
+                sms: { code: 'new SMSNotificationService();', msg: '[SMS] Conectando a Gateway Twilio... SMS enviado.' },
+                console: { code: 'new ConsoleNotificationService();', msg: '[LOG] Notificación impresa en log del sistema.' },
+                mock: { code: 'Mockito.mock(NotificationService.class);', msg: '[TEST] Mock Notification verifica llamada (sin envío real).' }
+            }
+        };
+
+        function updateSimCode() {
+            const invVal = document.getElementById('sim-inventory').value;
+            const notifVal = document.getElementById('sim-notification').value;
+
+            // Update code display
+            const codeInv = document.getElementById('code-inv');
+            const codeNotif = document.getElementById('code-notif');
+
+            // Animation effect for text change
+            codeInv.classList.add('opacity-0');
+            codeNotif.classList.add('opacity-0');
+
+            setTimeout(() => {
+                codeInv.textContent = config.inv[invVal].code;
+                codeNotif.textContent = config.notif[notifVal].code;
+                codeInv.classList.remove('opacity-0');
+                codeNotif.classList.remove('opacity-0');
+            }, 300);
+        }
+
+        function runSimulation() {
+            const consoleDiv = document.getElementById('sim-console');
+            const invVal = document.getElementById('sim-inventory').value;
+            const notifVal = document.getElementById('sim-notification').value;
+
+            consoleDiv.innerHTML = '<span class="text-yellow-400">> Compiling and assembling dependencies...</span><br>';
+
+            setTimeout(() => {
+                consoleDiv.innerHTML += '<span class="text-blue-400">> OrderProcessor initialized.</span><br>';
+                consoleDiv.innerHTML += '<span class="text-white">> Processing Order #ORD-99...</span><br>';
+            }, 600);
+
+            setTimeout(() => {
+                consoleDiv.innerHTML += `<span class="text-cyan-400">    ${config.inv[invVal].msg}</span><br>`;
+            }, 1200);
+
+            setTimeout(() => {
+                consoleDiv.innerHTML += `<span class="text-cyan-400">    ${config.notif[notifVal].msg}</span><br>`;
+            }, 1800);
+
+            setTimeout(() => {
+                consoleDiv.innerHTML += '<span class="text-green-500 font-bold">> SUCCESS: Order processed correctly.</span><br>';
+                consoleDiv.scrollTop = consoleDiv.scrollHeight;
+            }, 2200);
+        }
+
+        // Initialize Tab
+        document.addEventListener('DOMContentLoaded', () => {
+             // Handle Main Nav clicks to style
+             const navButtons = document.querySelectorAll('nav button');
+             navButtons.forEach(btn => {
+                 btn.addEventListener('click', function() {
+                     navButtons.forEach(b => {
+                         b.classList.remove('bg-white', 'text-indigo-700');
+                         b.classList.add('text-indigo-100', 'hover:bg-indigo-500');
+                     });
+                     this.classList.remove('text-indigo-100', 'hover:bg-indigo-500');
+                     this.classList.add('bg-white', 'text-indigo-700');
+                 });
+             });
+        });
+
+    </script>
+</body>
+</html>
